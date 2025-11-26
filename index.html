@@ -1,0 +1,357 @@
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Heart, ChevronDown, Menu } from 'lucide-react';
+
+// Mock Data - 5 Feedbacks Fictícios
+const feedbackData = [
+  {
+    id: 1,
+    name: "Ana Carolina Silva",
+    photo: "https://i.pravatar.cc/150?img=1",
+    timeUsing: "2 anos",
+    plan: "Enterprise",
+    comment: "A COGITARI transformou completamente nossa operação. A automação de processos reduziu nosso tempo de resposta em 70% e a equipe agora foca em tarefas estratégicas.",
+    likes: 127
+  },
+  {
+    id: 2,
+    name: "Ricardo Mendes",
+    photo: "https://i.pravatar.cc/150?img=12",
+    timeUsing: "1 ano e 6 meses",
+    plan: "Professional",
+    comment: "Implementação rápida e suporte excepcional. Os dashboards personalizados nos dão insights que nunca tivemos antes. ROI positivo em menos de 3 meses.",
+    likes: 98
+  },
+  {
+    id: 3,
+    name: "Mariana Costa",
+    photo: "https://i.pravatar.cc/150?img=5",
+    timeUsing: "3 anos",
+    plan: "Enterprise Plus",
+    comment: "Melhor investimento que fizemos em tecnologia. A plataforma é intuitiva, poderosa e evolui constantemente. Nossa produtividade aumentou 85% desde a implementação.",
+    likes: 203
+  },
+  {
+    id: 4,
+    name: "Felipe Rodrigues",
+    photo: "https://i.pravatar.cc/150?img=13",
+    timeUsing: "8 meses",
+    plan: "Starter",
+    comment: "Mesmo no plano inicial, a COGITARI entrega resultados impressionantes. A curva de aprendizado é mínima e os resultados aparecem rapidamente. Recomendo fortemente!",
+    likes: 74
+  },
+  {
+    id: 5,
+    name: "Juliana Almeida",
+    photo: "https://i.pravatar.cc/150?img=9",
+    timeUsing: "2 anos e 3 meses",
+    plan: "Professional",
+    comment: "Automação inteligente que realmente funciona. A IA da plataforma aprende com nossos processos e sugere melhorias constantemente. Indispensável para nosso negócio.",
+    likes: 156
+  }
+];
+
+const languages = [
+  { code: 'pt-BR', label: 'Português (BR)', flag: '🇧🇷' },
+  { code: 'es', label: 'Español', flag: '🇪🇸' },
+  { code: 'pt-PT', label: 'Português (PT)', flag: '🇵🇹' },
+  { code: 'en', label: 'English', flag: '🇺🇸' },
+  { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
+  { code: 'ja', label: '日本語', flag: '🇯🇵' }
+];
+
+const FeedbackCarousel3D = () => {
+  const [currentIndex, setCurrentIndex] = useState(2); // Começa no meio
+  const [likedCards, setLikedCards] = useState({});
+  const [selectedLang, setSelectedLang] = useState('pt-BR');
+  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+
+  const handleNavigation = (direction) => {
+    if (direction === 'next') {
+      setCurrentIndex((prev) => (prev + 1) % feedbackData.length);
+    } else {
+      setCurrentIndex((prev) => (prev - 1 + feedbackData.length) % feedbackData.length);
+    }
+  };
+
+  const handleCardClick = (index) => {
+    if (index !== currentIndex) {
+      setCurrentIndex(index);
+    }
+  };
+
+  const toggleLike = (id, e) => {
+    e.stopPropagation();
+    setLikedCards(prev => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
+  const getCardPosition = (index) => {
+    const diff = index - currentIndex;
+    const totalCards = feedbackData.length;
+    
+    // Normaliza a diferença para estar entre -2 e 2
+    let normalizedDiff = diff;
+    if (Math.abs(diff) > totalCards / 2) {
+      normalizedDiff = diff > 0 ? diff - totalCards : diff + totalCards;
+    }
+
+    if (normalizedDiff === 0) {
+      return { x: 0, scale: 1, opacity: 1, zIndex: 50, blur: 0 };
+    } else if (normalizedDiff === 1) {
+      return { x: 380, scale: 0.75, opacity: 0.5, zIndex: 30, blur: 1 };
+    } else if (normalizedDiff === -1) {
+      return { x: -380, scale: 0.75, opacity: 0.5, zIndex: 30, blur: 1 };
+    } else if (normalizedDiff === 2) {
+      return { x: 700, scale: 0.6, opacity: 0.2, zIndex: 10, blur: 2 };
+    } else if (normalizedDiff === -2) {
+      return { x: -700, scale: 0.6, opacity: 0.2, zIndex: 10, blur: 2 };
+    } else {
+      return { x: normalizedDiff * 800, scale: 0.4, opacity: 0, zIndex: 0, blur: 3 };
+    }
+  };
+
+  const currentLang = languages.find(l => l.code === selectedLang);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-zinc-950 via-slate-900 to-zinc-950 text-white overflow-hidden">
+      {/* Navbar */}
+      <nav className="fixed top-0 left-0 right-0 z-[100] bg-zinc-950/80 backdrop-blur-xl border-b border-zinc-800/50">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          {/* Logo */}
+          <div className="flex items-center">
+            <motion.h1 
+              className="text-3xl font-black tracking-tight bg-gradient-to-r from-blue-400 via-cyan-400 to-teal-400 bg-clip-text text-transparent"
+              whileHover={{ scale: 1.05 }}
+              transition={{ type: "spring", stiffness: 400 }}
+            >
+              COGITARI
+            </motion.h1>
+          </div>
+
+          {/* Menu Central */}
+          <div className="hidden md:flex items-center space-x-8">
+            {['MENU', 'SAQ', 'PLANOS', 'AUTOMAÇÕES', 'FEEDBACK'].map((item) => (
+              <motion.a
+                key={item}
+                href="#"
+                className="text-sm font-semibold text-zinc-300 hover:text-cyan-400 transition-colors"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                {item}
+              </motion.a>
+            ))}
+          </div>
+
+          {/* Language Selector */}
+          <div className="relative">
+            <motion.button
+              onClick={() => setLangDropdownOpen(!langDropdownOpen)}
+              className="flex items-center space-x-2 px-4 py-2 bg-zinc-800/50 rounded-lg border border-zinc-700/50 hover:border-cyan-500/50 transition-all"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <span className="text-xl">{currentLang.flag}</span>
+              <span className="text-sm font-medium">{currentLang.code.split('-')[0].toUpperCase()}</span>
+              <ChevronDown className="w-4 h-4" />
+            </motion.button>
+
+            <AnimatePresence>
+              {langDropdownOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="absolute right-0 mt-2 w-56 bg-zinc-900 border border-zinc-800 rounded-xl shadow-2xl overflow-hidden"
+                >
+                  {languages.map((lang) => (
+                    <motion.button
+                      key={lang.code}
+                      onClick={() => {
+                        setSelectedLang(lang.code);
+                        setLangDropdownOpen(false);
+                      }}
+                      className={`w-full px-4 py-3 flex items-center space-x-3 hover:bg-zinc-800 transition-colors ${
+                        selectedLang === lang.code ? 'bg-cyan-500/10 text-cyan-400' : 'text-zinc-300'
+                      }`}
+                      whileHover={{ x: 4 }}
+                    >
+                      <span className="text-xl">{lang.flag}</span>
+                      <span className="text-sm font-medium">{lang.label}</span>
+                    </motion.button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Mobile Menu Icon */}
+          <button className="md:hidden">
+            <Menu className="w-6 h-6 text-zinc-300" />
+          </button>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <div className="pt-32 pb-20 px-6">
+        <div className="max-w-4xl mx-auto text-center">
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-5xl md:text-6xl font-black mb-6 leading-tight"
+          >
+            O Que Nossos Clientes
+            <span className="block bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-500 bg-clip-text text-transparent">
+              Dizem Sobre Nós
+            </span>
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-xl text-zinc-400 max-w-2xl mx-auto"
+          >
+            Histórias reais de empresas que transformaram seus processos com COGITARI
+          </motion.p>
+        </div>
+      </div>
+
+      {/* 3D Carousel Section */}
+      <div className="relative h-[600px] mb-32">
+        <div className="absolute inset-0 flex items-center justify-center perspective-1000">
+          {feedbackData.map((feedback, index) => {
+            const position = getCardPosition(index);
+            const isLiked = likedCards[feedback.id];
+
+            return (
+              <motion.div
+                key={feedback.id}
+                className="absolute w-[440px] cursor-pointer"
+                onClick={() => handleCardClick(index)}
+                animate={{
+                  x: position.x,
+                  scale: position.scale,
+                  opacity: position.opacity,
+                  zIndex: position.zIndex,
+                  filter: `blur(${position.blur}px)`
+                }}
+                transition={{
+                  type: "spring",
+                  stiffness: 260,
+                  damping: 30,
+                  mass: 0.8
+                }}
+                whileHover={{
+                  scale: position.scale * 1.05,
+                  y: -10
+                }}
+              >
+                <div className="bg-gradient-to-br from-zinc-900/90 via-slate-900/90 to-zinc-900/90 backdrop-blur-xl rounded-2xl p-8 border border-zinc-800/50 shadow-2xl">
+                  {/* Header with Photo and Info */}
+                  <div className="flex items-start space-x-4 mb-6">
+                    <img
+                      src={feedback.photo}
+                      alt={feedback.name}
+                      className="w-16 h-16 rounded-full border-2 border-cyan-500/50"
+                    />
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold text-white mb-1">{feedback.name}</h3>
+                      <div className="flex items-center space-x-3 text-sm text-zinc-400">
+                        <span className="px-2 py-1 bg-cyan-500/20 text-cyan-400 rounded-md font-semibold">
+                          {feedback.plan}
+                        </span>
+                        <span>• {feedback.timeUsing}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Comment */}
+                  <p className="text-zinc-300 leading-relaxed mb-6 text-base">
+                    "{feedback.comment}"
+                  </p>
+
+                  {/* Footer with Like Button */}
+                  <div className="flex items-center justify-between pt-4 border-t border-zinc-800/50">
+                    <motion.button
+                      onClick={(e) => toggleLike(feedback.id, e)}
+                      className="flex items-center space-x-2 group"
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                    >
+                      <motion.div
+                        animate={isLiked ? { scale: [1, 1.3, 1] } : {}}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <Heart
+                          className={`w-5 h-5 ${
+                            isLiked
+                              ? 'fill-red-500 text-red-500'
+                              : 'text-zinc-500 group-hover:text-red-400'
+                          } transition-colors`}
+                        />
+                      </motion.div>
+                      <span className={`text-sm font-semibold ${
+                        isLiked ? 'text-red-500' : 'text-zinc-500 group-hover:text-red-400'
+                      }`}>
+                        {feedback.likes + (isLiked ? 1 : 0)}
+                      </span>
+                    </motion.button>
+
+                    <div className="flex items-center space-x-1">
+                      {[...Array(5)].map((_, i) => (
+                        <svg
+                          key={i}
+                          className="w-4 h-4 fill-yellow-400"
+                          viewBox="0 0 20 20"
+                        >
+                          <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                        </svg>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* Navigation Dots */}
+        <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 flex space-x-2">
+          {feedbackData.map((_, index) => (
+            <motion.button
+              key={index}
+              onClick={() => setCurrentIndex(index)}
+              className={`w-2 h-2 rounded-full transition-all ${
+                index === currentIndex
+                  ? 'bg-cyan-400 w-8'
+                  : 'bg-zinc-600 hover:bg-zinc-500'
+              }`}
+              whileHover={{ scale: 1.2 }}
+              whileTap={{ scale: 0.9 }}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer className="border-t border-zinc-800/50 bg-zinc-950/50 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-6 py-8">
+          <div className="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
+            <div className="text-sm text-zinc-500">
+              <p className="font-semibold text-zinc-400 mb-1">COGITARI TECNOLOGIA LTDA</p>
+              <p>CNPJ: 12.345.678/0001-90</p>
+            </div>
+            <div className="text-sm text-zinc-500">
+              © 2025 COGITARI. Todos os direitos reservados.
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default FeedbackCarousel3D;
